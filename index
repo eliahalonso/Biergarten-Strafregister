@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Biergarten – Offenes Strafregister</title>
+  <meta name="color-scheme" content="light dark">
+  <style>
+    :root{
+      --bg: #0b0c10;
+      --card: #111318;
+      --fg: #f3f4f6;
+      --muted:#9aa0aa;
+      --primary:#3b82f6;
+      --accent:#60a5fa;
+      --border:#1f2937;
+      --ring: rgba(59,130,246,.35);
+      --danger:#ef4444;
+      --ok:#10b981;
+      --blue:#3b82f6;
+      --shadow: 0 10px 30px rgba(0,0,0,.3), 0 1px 0 rgba(255,255,255,.02) inset;
+    }
+    @media (prefers-color-scheme: light){
+      :root{
+        --bg:#f6f7fb;
+        --card:#ffffff;
+        --fg:#0f172a;
+        --muted:#475569;
+        --border:#e5e7eb;
+        --shadow: 0 10px 25px rgba(2,6,23,.06);
+      }
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1000px 600px at 80% -10%, rgba(59,130,246,.08), transparent 55%), var(--bg);
+      color: var(--fg);
+      line-height:1.5;
+    }
+    a{color: inherit; text-decoration: none}
+    .container{max-width: 1100px; margin: 0 auto; padding: 24px}
+    header{
+      position: sticky; top:0; z-index: 50;
+      backdrop-filter: blur(10px);
+      background: color-mix(in oklab, var(--bg) 86%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav{
+      display:flex; align-items:center; justify-content:space-between; gap:16px;
+      padding: 14px 24px;
+    }
+    .brand{
+      display:inline-flex; align-items:center; gap:10px; font-weight: 800; letter-spacing:.2px;
+    }
+    .brand .logo{
+      width:28px; height:28px; border-radius:10px; display:grid; place-items:center;
+      background: linear-gradient(135deg, var(--primary), color-mix(in oklab, var(--primary), white 20%));
+      color:#000; font-weight:900;
+      box-shadow: 0 6px 18px rgba(59,130,246,.35);
+    }
+    .btn{
+      border:1px solid var(--border);
+      background: var(--card); color: var(--fg);
+      padding: 10px 14px; border-radius: 12px; font-weight:600; cursor:pointer;
+      transition: transform .08s ease, box-shadow .18s ease, border-color .2s ease;
+      box-shadow: var(--shadow);
+    }
+    .btn:hover{ transform: translateY(-1px)}
+    .btn:focus-visible{ outline: 3px solid var(--ring); outline-offset: 1px}
+    .btn-primary{
+      background: linear-gradient(180deg, var(--accent), var(--primary));
+      border: 0;
+      color: black; text-shadow: 0 1px 0 rgba(255,255,255,.4);
+      box-shadow: 0 10px 25px rgba(59,130,246,.35), inset 0 1px 0 rgba(255,255,255,.4);
+    }
+    .grid{
+      display:grid; gap: 16px;
+      grid-template-columns: repeat(1, minmax(0,1fr));
+    }
+    @media (min-width:520px){ .grid{ grid-template-columns: repeat(2, minmax(0,1fr)); } }
+    @media (min-width:860px){ .grid{ grid-template-columns: repeat(3, minmax(0,1fr)); } }
+
+    .card{
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 18px;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      transition: border-color .2s ease, transform .08s ease;
+      cursor:pointer;
+      min-height: 110px; display:flex; align-items:center; gap:16px;
+    }
+    .card:hover{ border-color: color-mix(in oklab, var(--primary), var(--border) 60%); transform: translateY(-1px) }
+    .avatar{
+      width:54px; height:54px; border-radius:14px; display:grid; place-items:center; font-weight:900;
+      background: linear-gradient(135deg, var(--card), color-mix(in oklab, var(--primary), white 35%));
+      border:1px solid var(--border); color:#000;
+    }
+    .muted{ color: var(--muted) }
+    .page{ padding: 28px 24px; }
+    h1{ margin: 0 0 16px 0; font-size: clamp(22px, 3vw, 32px); letter-spacing: .3px; }
+    .sub{ margin-top:-6px; color: var(--muted) }
+    .list{ display:flex; flex-direction:column; gap: 12px; margin-top: 20px; }
+    .entry{
+      background: var(--card); border:1px solid var(--border); border-radius: 14px; padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .entry-head{ display:flex; justify-content:space-between; align-items:flex-start; gap: 10px }
+    .entry .meta{ display:flex; gap:10px; flex-wrap:wrap; color: var(--muted); font-size: .95rem; }
+    .entry .desc{ margin-top: 6px; white-space: pre-wrap }
+    .empty{
+      border:1px dashed var(--border); border-radius: 14px; padding: 18px;
+      color: var(--muted); text-align:center; margin-top: 16px;
+    }
+    .toolbar{ display:flex; justify-content: space-between; align-items:center; gap: 12px; margin-bottom: 8px; }
+    .grow{ flex: 1 }
+    .fab{
+      display:inline-flex; align-items:center; gap: 8px;
+      padding: 10px 14px; border-radius: 999px; border: 0;
+      background: var(--blue); color: #000; font-weight: 800; cursor:pointer;
+      box-shadow: 0 10px 25px rgba(59,130,246,.35), inset 0 1px 0 rgba(255,255,255,.4);
+    }
+    .fab .plus{
+      width: 22px; height: 22px; border-radius: 8px;
+      background: #0a0a0a; color: #fff; font-weight:900; display:grid; place-items:center;
+      font-size: 18px; line-height: 0;
+    }
+    .badge{
+      display:inline-flex; align-items:center; gap: 6px;
+      border:1px solid var(--border); border-radius:999px; padding: 6px 10px; color: var(--muted); background: var(--card);
+    }
+    .icon-btn{
+      border:1px solid var(--border);
+      background: color-mix(in oklab, var(--card) 85%, var(--bg));
+      color: var(--fg);
+      padding: 6px 10px; border-radius: 10px; cursor:pointer;
+    }
+    .icon-btn:hover{ transform: translateY(-1px) }
+    .icon-btn:focus-visible{ outline: 3px solid var(--ring); outline-offset: 1px }
+
+    /* Modal */
+    .modal-backdrop{
+      position: fixed; inset: 0; display:none; place-items:center; padding: 20px;
+      background: color-mix(in oklab, var(--bg) 60%, black 40%);
+      z-index: 100;
+    }
+    .modal{
+      width:min(620px, 100%); background: var(--card); border:1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow);
+      padding: 18px;
+    }
+    .modal h2{ margin: 6px 0 14px 0; }
+    .field{ display:flex; flex-direction:column; gap:6px; margin: 10px 0 12px 0; }
+    label{ font-weight: 600 }
+    input[type="text"], input[type="date"], input[type="password"], textarea{
+      width:100%; border:1px solid var(--border); background: color-mix(in oklab, var(--card) 85%, var(--bg));
+      color: var(--fg); padding: 10px 12px; border-radius: 12px; font: inherit;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+    }
+    textarea{ min-height: 110px; resize: vertical }
+    .modal .actions{ display:flex; justify-content:flex-end; gap: 10px; margin-top: 4px }
+    .error{ color: var(--danger); font-weight: 600; }
+    .hint{ color: var(--muted); font-size: .95rem; }
+    footer{ padding: 24px; text-align:center; color: var(--muted)}
+    code.inline{ background: color-mix(in oklab, var(--card) 80%, var(--bg)); border:1px solid var(--border); padding: 3px 8px; border-radius: 8px }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav container">
+      <a href="#/" class="brand" aria-label="Zur Startseite">
+        <span class="logo">B</span>
+        <span>Biergarten</span>
+      </a>
+      <div id="authArea"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HOME VIEW -->
+    <section id="homeView" class="page" hidden>
+      <h1>Offenes Strafregister</h1>
+      <div class="sub">Wähle eine Person, um das Strafregister anzusehen.</div>
+      <div id="peopleGrid" class="grid" role="list"></div>
+    </section>
+
+    <!-- RECORD VIEW -->
+    <section id="recordView" class="page" hidden aria-live="polite">
+      <div class="toolbar">
+        <div class="grow">
+          <h1 id="recordTitle">Strafregister – <span id="recordName"></span></h1>
+          <div id="entryCount" class="sub"></div>
+        </div>
+        <div>
+          <button id="addBtn" class="fab" hidden title="Neuen Eintrag hinzufügen">
+            <span class="plus">+</span>
+            Neuer Eintrag
+          </button>
+        </div>
+      </div>
+
+      <div id="entries" class="list"></div>
+      <div id="emptyState" class="empty" hidden>Noch keine Einträge.</div>
+    </section>
+  </main>
+
+
+  <!-- LOGIN MODAL -->
+  <div id="loginBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="modal">
+      <h2 id="loginTitle">Anmelden</h2>
+      <div class="hint" style="margin-top:-6px">Nur die festgelegten Zugangsdaten sind gültig.</div>
+      <div id="loginError" class="error" style="display:none"></div>
+      <div class="field">
+        <label for="user">Benutzername</label>
+        <input id="user" type="text" autocomplete="username" placeholder="Benutzername" />
+      </div>
+      <div class="field">
+        <label for="pass">Passwort</label>
+        <input id="pass" type="password" autocomplete="current-password" placeholder="••••••••" />
+      </div>
+      <div class="actions">
+        <button class="btn" id="loginCancel">Abbrechen</button>
+        <button class="btn btn-primary" id="loginGo">Einloggen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENTRY MODAL -->
+  <div id="entryBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="entryTitle">
+    <div class="modal">
+      <h2 id="entryTitle">Neuer Eintrag</h2>
+      <div id="entryError" class="error" style="display:none"></div>
+      <div class="field">
+        <label for="eDesc">Beschreibung der Straftat</label>
+        <textarea id="eDesc" placeholder="Beschreibung ..."></textarea>
+      </div>
+      <div class="field">
+        <label for="eDate">Datum</label>
+        <input id="eDate" type="date" />
+      </div>
+      <div class="field">
+        <label for="ePara">Paragraph (§)</label>
+        <input id="ePara" type="text" placeholder="z. B. § 123 StGB" />
+      </div>
+      <div class="actions">
+        <button class="btn" id="entryCancel">Abbrechen</button>
+        <button class="btn btn-primary" id="entrySave">Aktualisieren</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ------------------------- Daten & Helpers -------------------------
+    const PEOPLE = [
+      { id: "eliah-alonso", name: "Eliah Alonso" },
+      { id: "joscha-moser", name: "Joscha Moser" },
+      { id: "karan-chaudhary", name: "Karan Chaudhary" },
+      { id: "luka-duvnjak", name: "Luka Duvnjak" },
+      { id: "lukas-lang", name: "Lukas Lang" },
+      { id: "tom-ho", name: "Tom Ho" },
+    ];
+    const STORAGE_KEY = "biergarten_records_v1";
+    const LOGIN_KEY = "biergarten_logged_in";
+
+    function getStore(){
+      try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+      catch(e){ return {}; }
+    }
+    function setStore(data){ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+    function isLoggedIn(){ return localStorage.getItem(LOGIN_KEY) === "true"; }
+    function setLoggedIn(v){
+      if(v) localStorage.setItem(LOGIN_KEY, "true"); else localStorage.removeItem(LOGIN_KEY);
+      renderAuth(); renderRoute();
+    }
+    function fmtDate(dStr){
+      if(!dStr) return "—";
+      const d = new Date(dStr + "T00:00:00");
+      return Number.isNaN(d.getTime()) ? dStr : d.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"});
+    }
+    function getPerson(slug){ return PEOPLE.find(p => p.id === slug); }
+    function escapeHTML(str){
+      return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    // ------------------------- Router -------------------------
+    function route(){
+      const hash = location.hash || "#/";
+      const [_, section, slug] = hash.split("/");
+      if(section === "") showHome();
+      else if(section === "record" && slug) showRecord(slug);
+      else showHome();
+    }
+
+    // ------------------------- Rendering -------------------------
+    const homeView = document.getElementById("homeView");
+    const recordView = document.getElementById("recordView");
+    const peopleGrid = document.getElementById("peopleGrid");
+    const recordName = document.getElementById("recordName");
+    const entriesEl = document.getElementById("entries");
+    const emptyState = document.getElementById("emptyState");
+    const entryCount = document.getElementById("entryCount");
+    const addBtn = document.getElementById("addBtn");
+    const authArea = document.getElementById("authArea");
+    let currentSlug = null;
+
+    function renderAuth(){
+      authArea.innerHTML = "";
+      if(isLoggedIn()){
+        const wrap = document.createElement("div");
+        wrap.style.display = "inline-flex"; wrap.style.gap = "10px"; wrap.style.alignItems = "center";
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.innerHTML = '<span style="width:8px;height:8px;border-radius:999px;background:var(--ok);display:inline-block"></span> Eingeloggt als <strong>DevEliah</strong>';
+        const logout = document.createElement("button");
+        logout.className = "btn"; logout.textContent = "Logout";
+        logout.addEventListener("click", () => setLoggedIn(false));
+        wrap.append(badge, logout);
+        authArea.appendChild(wrap);
+      } else {
+        const btn = document.createElement("button");
+        btn.className = "btn btn-primary"; btn.textContent = "Login";
+        btn.addEventListener("click", openLogin);
+        authArea.appendChild(btn);
+      }
+    }
+
+    function show(section){ for(const el of [homeView, recordView]) el.hidden = true; section.hidden = false; }
+
+    function showHome(){
+      show(homeView);
+      peopleGrid.innerHTML = "";
+      PEOPLE.forEach(p => {
+        const card = document.createElement("a");
+        card.className = "card"; card.href = "#/record/" + p.id; card.setAttribute("role","listitem");
+        card.innerHTML = `
+          <div class="avatar">${p.name.split(" ").map(x=>x[0]).join("").slice(0,2)}</div>
+          <div>
+            <div style="font-weight:800">${p.name}</div>
+            <div class="muted">Strafregister ansehen</div>
+          </div>`;
+        peopleGrid.appendChild(card);
+      });
+    }
+
+    function showRecord(slug){
+      const person = getPerson(slug);
+      if(!person){ location.hash = "#/"; return; }
+      currentSlug = slug;
+      show(recordView);
+      recordName.textContent = person.name;
+      addBtn.hidden = !isLoggedIn();
+      addBtn.onclick = openEntry;
+
+      const store = getStore();
+      const items = (store[slug] || []).slice().sort((a,b) => (b.date||"").localeCompare(a.date||""));
+      entriesEl.innerHTML = "";
+      if(items.length === 0){
+        emptyState.hidden = false;
+        entryCount.textContent = "0 Einträge";
+      }else{
+        emptyState.hidden = true;
+        entryCount.textContent = items.length + (items.length===1 ? " Eintrag" : " Einträge");
+        for(const it of items){
+          const id = it.createdAt || (it.date + "|" + (it.paragraph||"") + "|" + (it.desc||""));
+          const e = document.createElement("article");
+          e.className = "entry";
+          e.innerHTML = `
+            <div class="entry-head">
+              <div class="meta">
+                <span><strong>Datum:</strong> ${fmtDate(it.date)}</span>
+                <span>•</span>
+                <span><strong>Paragraph:</strong> ${it.paragraph || "—"}</span>
+              </div>
+              ${isLoggedIn() ? `<button class="icon-btn del" data-id="${escapeHTML(id)}" title="Eintrag löschen" aria-label="Eintrag löschen">🗑</button>` : ""}
+            </div>
+            <div class="desc">${escapeHTML(it.desc).replaceAll("\n","<br>")}</div>
+          `;
+          if(isLoggedIn()){
+            const btn = e.querySelector(".del");
+            if(btn){
+              btn.addEventListener("click", (ev)=>{
+                ev.preventDefault(); ev.stopPropagation();
+                if(confirm("Diesen Eintrag wirklich löschen?")){
+                  deleteEntry(currentSlug, btn.getAttribute("data-id"));
+                }
+              });
+            }
+          }
+          entriesEl.appendChild(e);
+        }
+      }
+    }
+
+    // ------------------------- Login Modal -------------------------
+    const loginBackdrop = document.getElementById("loginBackdrop");
+    const loginError = document.getElementById("loginError");
+    const loginGo = document.getElementById("loginGo");
+    const loginCancel = document.getElementById("loginCancel");
+    const userInput = document.getElementById("user");
+    const passInput = document.getElementById("pass");
+
+    function openLogin(){
+      loginError.style.display = "none"; userInput.value = ""; passInput.value = "";
+      loginBackdrop.style.display = "grid"; setTimeout(()=> userInput.focus(), 10);
+    }
+    function closeLogin(){ loginBackdrop.style.display = "none"; }
+    loginCancel.addEventListener("click", closeLogin);
+    loginGo.addEventListener("click", doLogin);
+    passInput.addEventListener("keydown", (e)=>{ if(e.key === "Enter") doLogin(); });
+    function doLogin(){
+      const u = userInput.value.trim(); const p = passInput.value;
+      if(u === "DevEliah" && p === "Zzz!1203"){ setLoggedIn(true); closeLogin(); }
+      else{ loginError.textContent = "Falsche Zugangsdaten."; loginError.style.display = "block"; }
+    }
+
+    // ------------------------- Entry Modal -------------------------
+    const entryBackdrop = document.getElementById("entryBackdrop");
+    const entryError = document.getElementById("entryError");
+    const eDesc = document.getElementById("eDesc");
+    const eDate = document.getElementById("eDate");
+    const ePara = document.getElementById("ePara");
+    const entrySave = document.getElementById("entrySave");
+    const entryCancel = document.getElementById("entryCancel");
+
+    function openEntry(){
+      if(!currentSlug) return;
+      entryError.style.display = "none";
+      eDesc.value = ""; eDate.valueAsDate = new Date(); ePara.value = "";
+      entryBackdrop.style.display = "grid"; setTimeout(()=> eDesc.focus(), 10);
+    }
+    function closeEntry(){ entryBackdrop.style.display = "none"; }
+    entryCancel.addEventListener("click", closeEntry);
+    entrySave.addEventListener("click", saveEntry);
+
+    function saveEntry(){
+      if(!isLoggedIn()){
+        entryError.textContent = "Nur eingeloggt kann man Einträge hinzufügen.";
+        entryError.style.display = "block"; return;
+      }
+      const desc = eDesc.value.trim();
+      const date = eDate.value;
+      const paragraph = ePara.value.trim();
+      if(!desc || !date || !paragraph){
+        entryError.textContent = "Bitte fülle alle Felder aus.";
+        entryError.style.display = "block"; return;
+      }
+      const store = getStore();
+      store[currentSlug] = store[currentSlug] || [];
+      store[currentSlug].push({ desc, date, paragraph, createdAt: new Date().toISOString() });
+      setStore(store);
+      closeEntry();
+      showRecord(currentSlug);
+    }
+
+    // ------------------------- Delete Logic -------------------------
+    function deleteEntry(slug, id){
+      if(!isLoggedIn()) return alert("Nur eingeloggt können Einträge gelöscht werden.");
+      const store = getStore();
+      if(!Array.isArray(store[slug])) return;
+      store[slug] = store[slug].filter(item => {
+        const itemId = item.createdAt || (item.date + "|" + (item.paragraph||"") + "|" + (item.desc||""));
+        return itemId !== id;
+      });
+      setStore(store);
+      showRecord(slug);
+    }
+
+    // ------------------------- Init -------------------------
+    function renderRoute(){ route(); }
+    window.addEventListener("hashchange", renderRoute);
+    renderAuth();
+    if(!location.hash) location.hash = "#/";
+    renderRoute();
+  </script>
+</body>
+</html>
